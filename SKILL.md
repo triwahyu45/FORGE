@@ -76,3 +76,4 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 - Always check `get_rpc_status()` before executing complex GUI operations.
 - For non-interactive batch geometry generation or CAD export, prefer `execute_code_headless` to avoid GUI overhead.
 - When generating complex geometry, write modular Python scripts using `Part`, `PartDesign`, or `Draft` modules and run via `execute_code`.
+- **Code-First Multi-Part CAD (`build123d` / `cadgen`) & 6-Gate STEP QA**: Load [`references/code-first-cad-and-qa.md`](references/code-first-cad-and-qa.md) whenever designing multi-part mechanical assemblies from specs/references (4-layer `prims`/`parts`/`assembly`, dual `STEP` + posed/zero-pose `GLB` export, and automated pairwise `overlap_volume == 0` interference gate).
