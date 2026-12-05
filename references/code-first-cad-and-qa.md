@@ -1,5 +1,7 @@
 # Code-First Parametric CAD (`build123d` / `cadgen`) & 6-Gate STEP QA
 
+> **Installed Source Skill**: The full `earthtojake/text-to-cad` CAD skill (MIT — `SKILL.md` + 15 manufacturing/modeling/inspection references including `build123d-modeling.md`, `kinematics.md`, `inspection-and-validation.md`, CNC/printing/sheet-metal guides) is installed locally as sibling skill **`cad`** (`../cad/SKILL.md`). Always load `cad` directly for deep build123d/cadgen syntax and manufacturing rules.
+
 Zero-GUI, reproducible Python parametric CAD workflow (distilled from `earthtojake/text-to-cad`, MIT) for building complex multi-part mechanical assemblies (`10–100+` parts) with automated collision/interference detection and dual CAD + 3D-rig export.
 
 ---
