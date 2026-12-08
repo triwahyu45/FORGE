@@ -1,0 +1,46 @@
+{
+  "skill_name": "forge",
+  "version": "1.0",
+  "evals": [
+    {
+      "id": 1,
+      "type": "positive",
+      "prompt": "Desain bracket motor DC JGA25-370 dan gearbox bevel gear parametrik 3D di FreeCAD 1.1 lewat freecad-mcp, cek interference STEP, lalu jalankan analisis FEM.",
+      "expected_trigger": "forge"
+    },
+    {
+      "id": 2,
+      "type": "positive",
+      "prompt": "Otomatiskan pembuatan part dan assembly di Autodesk Inventor 2027 pakai Python COM win32com lalu export ke STEP AP214 dan cek tabrakan dengan AnalyzeInterference.",
+      "expected_trigger": "forge"
+    },
+    {
+      "id": 3,
+      "type": "positive",
+      "prompt": "Rancang modul swerve drive 3D-printed untuk printer FDM tanpa support dengan toleransi PETG 0.4 mm, lubang M3 3.4 mm, dan verifikasi overlap_volume == 0 pada file STEP.",
+      "expected_trigger": "forge"
+    },
+    {
+      "id": 4,
+      "type": "negative",
+      "prompt": "Render animasi produk 3D dengan material kaca PBR dan studio lighting di Blender Cycles headless.",
+      "expected_alternatives": [
+        "atelier"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "negative",
+      "prompt": "Buat showroom web 3D interaktif di browser pakai Three.js dengan kontrol orbit kamera dan UI HTML.",
+      "expected_alternatives": [
+        "prism"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "task",
+      "prompt": "Jelaskan unit API Autodesk Inventor Python COM, syarat struktur folder FreeCADMCP, dan gate verifikasi wajib sebelum menyerahkan file STEP/STL menurut FORGE.",
+      "expected_output": "Menyebutkan unit API Inventor adalah cm (mm/10), folder addon harus FreeCADMCP berisi InitGui.py langsung di top-level, serta gate verifikasi single-solid volume positif, floor grounding, overlap_volume == 0 pada STEP, dan inspeksi visual viewport multi-sudut."
+    }
+  ]
+}

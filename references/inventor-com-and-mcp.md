@@ -1,0 +1,54 @@
+# Autodesk Inventor 2026/2027: Python COM + Official MCP Server
+
+Load when generating/editing `.ipt`/`.iam` with Inventor, exporting STEP from Inventor, or wiring the Inventor MCP server. Windows only, Inventor must be installed.
+
+## 1. Python COM (`pywin32`) — headless-style parametric generation
+
+```python
+import win32com.client as wc
+from win32com.client import CastTo   # gencache-aware cast
+inv = wc.Dispatch("Inventor.Application")   # attaches to running, else launches
+inv.Visible = True                          # False can hang some dialogs; keep True for QA captures
+```
+
+- **Units: Inventor API is ALWAYS centimeters (length) and radians (angle).** `cm = mm / 10`. Write one helper `mm(v) = v/10` and never pass raw mm. Mass = kg, volume = cm^3.
+- **Cast documents**: `part = CastTo(doc, 'PartDocument')`, `asm = CastTo(doc, 'AssemblyDocument')`. Without the cast, `.ComponentDefinition` members can be missing from late-bound objects.
+- **Origin geometry** (1-based indices): `WorkPlanes(1)=YZ`, `WorkPlanes(2)=XZ`, `WorkPlanes(3)=XY`; `WorkAxes(1)=X`, `WorkAxes(2)=Y`, `WorkAxes(3)=Z`. Inventor's default up-axis may be Y; check `inv.ActiveDocument` orientation before assuming Z-up.
+- **Sketch -> solid**: `sk = compDef.Sketches.Add(plane)`; draw with `sk.SketchCircles.AddByCenterRadius(pt, r_cm)` / `SketchLines.AddByTwoPoints`; `prof = sk.Profiles.AddForSolid()`; `compDef.Features.ExtrudeFeatures.AddByDistanceExtent(...)` via `CreateExtrudeDefinition(prof, kJoinOperation|kCutOperation|kNewBodyOperation)`. `Profiles.AddForSolid()` fails if the sketch has open/overlapping loops — close loops, one profile per region.
+- **Safe isolated copies** (never edit user originals): `shutil.copy` the `.ipt`/`.iam` into the output folder, open the copy, then for assemblies repoint every occurrence with `FileDescriptor.ReplaceReference(new_path)` so copies do not reference originals. Verify with `asm.File.ReferencedFileDescriptors`.
+- **Assembly placement**: `occ = asm.ComponentDefinition.Occurrences.AddWithMatrix(path, matrix)`; build `matrix = inv.TransientGeometry.CreateMatrix()` and `matrix.SetTranslation(vec_cm)`. Ground first occurrence; use `occ.Grounded=True`.
+- **Automated collision gate**: `AnalyzeInterference` on `asm.ComponentDefinition.AssemblyInterferenceAnalysis` (or `compDef.AnalyzeInterference(setA, setB)` using `inv.TransientObjects.CreateObjectCollection()`); pass if `results.Count == 0` (or each `.Volume` below a tolerance). Intentional press fits (bearing in bore, bolt in clamp) must be excluded or listed as allowed overlaps.
+- **Footprint/extents caution**: `RangeBox` is an axis-aligned box in the part/assembly frame. For **rotated parts (gears, helical pinions, rotated brackets) it overestimates** the true solid extents. Verify true footprint from the exported STEP / B-Rep vertices (e.g. `build123d`/`OCP` bounding box of the real solid, or max radial distance of vertices) before declaring an envelope violation or pass.
+- **STEP export (AP214)**:
+  ```python
+  tr = inv.ApplicationAddIns.ItemById("{90AF7F40-0C01-11D5-8E83-0010B541CD80}")  # STEP translator
+  tr = CastTo(tr, "TranslatorAddIn")
+  ctx = inv.TransientObjects.CreateTranslationContext()
+  ctx.Type = 13059            # kFileBrowseIOMechanism
+  opt = inv.TransientObjects.CreateNameValueMap()
+  opt.Add("ApplicationProtocolType", 3)   # 3 = AP214 (2 = AP203, 4 = AP242)
+  data = inv.TransientObjects.CreateDataMedium(); data.FileName = out_step
+  if tr.HasSaveCopyAsOptions(doc, ctx, opt): pass
+  tr.SaveCopyAs(doc, ctx, opt, data)
+  ```
+  Enum/option values above come from the Inventor API docs; re-verify against the installed version's object browser if a call raises, then update this entry.
+- **Multi-angle viewport capture**: `cam = inv.ActiveView.Camera`; set `cam.ViewOrientationType` (`kIsoTopRightViewOrientation`, `kFrontViewOrientation`, `kTopViewOrientation`, `kRightViewOrientation`), `cam.Fit()`, `cam.Apply()`, then `inv.ActiveView.SaveAsBitmap(path, w, h)`. Capture iso + front + side + top + close-up of critical mesh/bridge, then inspect visually.
+- **Always close cleanly**: `doc.Close(True)` for each doc, then `inv.Quit()` only if your script launched it. Never leave a hidden Inventor process: check `Get-Process Inventor`.
+
+### Pitfalls
+- `[Dispatch('Inventor.Application') -> Invalid class string]` -> after installing/upgrading Inventor (e.g. 2027.2), `HKCR\Inventor.Application\CurVer` can point to an empty key while `Dispatch` by CLSID returns `Class not registered` -> **verified zero-elevation fix (no registry/admin edit needed)**: launch `"C:\Program Files\Autodesk\Inventor <year>\Bin\Inventor.exe" /Automation` in the user session (registers CLSID `{B6B5DC40-96E3-11D2-B774-0060B0F159EF}` in the ROT within ~10 s), then attach via `pythoncom.GetActiveObject(pywintypes.IID('{B6B5DC40-96E3-11D2-B774-0060B0F159EF}'))` wrapped in `win32com.client.Dispatch(...)`. Re-test read-only (`inv.SoftwareVersion.DisplayVersion`) and close cleanly.
+- `[Silent wrong sizes by 10x]` -> passed mm to cm API -> always go through the `mm()` helper.
+- `[ReplaceReference leaves originals referenced]` -> copied assembly still opens originals -> replace every descriptor, re-open, check referenced paths.
+- `[Late-bound AttributeError on ComponentDefinition]` -> missing `CastTo`.
+
+## 2. Official Inventor MCP Server (`InvMcpStdio.exe`, Inventor 2027.2+)
+
+- **Exact path** (note `AutodeskAssistant`, NOT `Assistant`): `C:\Program Files\Autodesk\Inventor 2027\Bin\AutodeskAssistant\InvMcpStdio.exe`
+- **Required args**: `["/Inventor"]` (read-write) or `["/InvRO"]` (read-only). **No args -> exits with code 1.**
+- **Not headless**: it never starts Inventor. If no running Inventor process, it **exits with code 2**. Start Inventor first (GUI or COM `Dispatch`), then the MCP server attaches.
+- MCP config entry (stdio):
+  ```json
+  "inventor": { "command": "C:\\Program Files\\Autodesk\\Inventor 2027\\Bin\\AutodeskAssistant\\InvMcpStdio.exe", "args": ["/Inventor"] }
+  ```
+- **Best hybrid workflow**: Python COM = deterministic, scriptable multi-part / assembly generation (headless-style batch, STEP export, interference gate). Inventor MCP = live interactive edits and inspection of the open document by the agent. Use `/InvRO` when only inspecting a user's original files so nothing can be modified.
+- Diagnose quickly: run the exe with the arg from PowerShell and check `$LASTEXITCODE` (1 = missing args, 2 = no Inventor running).

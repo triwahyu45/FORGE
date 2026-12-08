@@ -1,6 +1,6 @@
 ---
 name: forge
-description: 3D Parametric CAD & Engineering suite combining FreeCAD 1.1 GUI/Headless XML-RPC + FEM with code-first build123d/cadgen 4-layer assemblies and 6-gate automated STEP interference QA. Use when creating parametric CAD models, STEP/STL exports, or FEM analysis. Do NOT use for PBR cinema lighting/rendering (use atelier) or web 3D showrooms (use prism).
+description: "3D Parametric CAD & Engineering suite (FreeCAD 1.1 XML-RPC/FEM, Inventor 2026/2027 COM/MCP, build123d/cadgen) with STEP interference QA and support-free FDM DFM. Use for parametric CAD/STEP/STL/FEM; NOT Blender PBR (atelier) or web 3D (prism)."
 license: MIT
 compatibility: Windows (FreeCAD 1.1 + freecad-mcp) or cross-platform uvx cadgen/build123d
 ---
@@ -78,6 +78,8 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 - Always check `get_rpc_status()` before executing complex GUI operations.
 - For non-interactive batch geometry generation or CAD export, prefer `execute_code_headless` to avoid GUI overhead.
 - When generating complex geometry, write modular Python scripts using `Part`, `PartDesign`, or `Draft` modules and run via `execute_code`.
+- **Autodesk Inventor 2026/2027 (Python COM `win32com` + official MCP)**: Load [`references/inventor-com-and-mcp.md`](references/inventor-com-and-mcp.md). Cheat-sheet: API units are **cm** (`cm = mm/10`); `CastTo(doc,'PartDocument'|'AssemblyDocument')`; `WorkPlanes(1=YZ,2=XZ,3=XY)`, `WorkAxes(1=X,2=Y,3=Z)`; `Profiles.AddForSolid()`; `ReplaceReference` for isolated copies; `AnalyzeInterference` as collision gate; AP214 STEP translator `{90AF7F40-0C01-11D5-8E83-0010B541CD80}`; rotated-part `RangeBox` overestimates, verify footprint from STEP vertices. MCP server `...\Inventor 2027\Bin\AutodeskAssistant\InvMcpStdio.exe` needs arg `/Inventor` (RW) or `/InvRO`, exits 1 without args and 2 if Inventor is not already running. Best hybrid: COM for batch generation, MCP for live edits.
+- **Compact Robotics 2D-First Layout & Support-Free FDM DFM**: Load [`references/compact-robotics-2d-first-and-fdm-dfm.md`](references/compact-robotics-2d-first-and-fdm-dfm.md) when designing 3D-printed mechanisms (e.g. coaxial differential swerve): prototype 1:1 mm 2D layout first, PETG 0.4 mm tolerances (M3 clear 3.4, nut trap 5.65, backlash 0.22), 2-piece flat prints, overhang <=45°, single-BOM M3 + 623ZZ, differential reduction/torque math.
 - **Code-First Multi-Part CAD (`build123d` / `cadgen`) & 6-Gate STEP QA**: Load [`references/code-first-cad-and-qa.md`](references/code-first-cad-and-qa.md) whenever designing multi-part mechanical assemblies from specs/references (4-layer `prims`/`parts`/`assembly`, dual `STEP` + posed/zero-pose `GLB` export, and automated pairwise `overlap_volume == 0` interference gate).
 
 ---
