@@ -1,5 +1,7 @@
 # FORGE — FreeCAD 3D Parametric CAD & FEM Automation
 
+![FORGE Showcase](https://raw.githubusercontent.com/triwahyu45/ARSENAL/main/assets/showcase/showcase_forge.jpg)
+
 AI Agent Skill for **Antigravity**, **Claude Code**, and **OpenAI Codex**. Controls FreeCAD 1.1 parametric 3D CAD modeling, headless Python scripting, FEM analysis, and STEP/STL exports via `freecad-mcp` and XML-RPC.
 
 ---
