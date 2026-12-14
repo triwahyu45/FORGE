@@ -89,3 +89,7 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 Before delivering any CAD model or STEP/STL export:
 1. Verify single-solid positive volume, floor grounding, and zero pairwise boolean overlaps (`overlap_volume == 0`) on the saved `.step` file.
 2. Capture multi-angle viewport previews (`front`, `back`, `exploded` via `get_view()` or preview script) and inspect visually before reporting done.
+
+## Feedback & Learning (Opt-In)
+- Only when `~/.config/arsenal/feedback.json` exists with `"enabled": true`, offer to report verified bugs or generalizable learnings via `python -B ~/.config/arsenal/report_feedback.py --skill FORGE --kind bug|learning --title "..." --summary "..." [--fix "..."] [--submit]`.
+- Zero silent telemetry: always redact secrets/paths, show preview, and obtain explicit user approval before submitting or creating a PR.
