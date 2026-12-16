@@ -24,3 +24,20 @@ Load when designing a compact 3D-printed mechanism (e.g. coaxial differential sw
 - Target reduction from the required wheel speed: `v = pi * D_wheel * rpm_wheel / 60`; e.g. 43 mm wheel at ~500 rpm ≈ 1.13 m/s. `rpm_wheel = rpm_motor_loaded / reduction` (use loaded, not no-load, rpm).
 - **Torque doubling**: both motors contribute to drive when driving straight (`tau_wheel ≈ 2 * tau_motor * reduction * eta`), giving roughly 2x the torque of a single-motor-per-axis design at the same ratio; steering uses the differential component.
 - Verify with a numeric script (ratio, rpm, speed, torque) and re-check after any tooth-count change.
+
+## 4. Assemblyability (DFA), True Gear-Train & Live Kinematic Verification
+Never declare a mechanism "done" from a static zero-interference check alone. Before finalizing any drivetrain or moving assembly, verify all 4 pillars:
+
+1. **Exploded Per-Part Assemblyability (DFA — "Can it actually be built?")**:
+   - Verify a clean **axial exploded stack** (top-down or side-in) with explicit insertion order: flat plates/brackets sandwich gears and bearings with accessible bolts/standoffs — **zero trapped fasteners, zero unreachable screws, zero captive gears that cannot be inserted**.
+   - Design **modular drop-in sub-assemblies** (e.g., independent corner swerve pods, recessed central electronics bay, removable top deck/acrylic cover, accessible power switch / E-stop) so any module can be serviced without tearing down the whole robot.
+2. **True Gear-Train & Coaxial Power-Flow Proof ("Do the gears really work?")**:
+   - **Coaxial separation**: When two motions share one axis (e.g., independent drive shaft running inside a hollow steering tube via bearings, or coaxial dual rings), verify independent bearing support and radial/axial clearance so the inner shaft spins freely with zero rubbing or binding.
+   - **Real mesh geometry**: Verify exact pitch-circle center distances (`CD = m*(Z1+Z2)/2`), bevel cone-vertex intersection (`Z_pinion : Z_gear`), or timing-belt center distance (`GT2` pulley pitch + belt loop), plus realistic FDM tooth sizing (`m >= 1.0–1.25 mm` compact, `m = 1.5–2.0 mm` heavy duty).
+   - **X-Ray / Ghost power-flow trace**: Ghost the outer housing and trace each actuator branch independently from motor shaft to output (e.g., Branch A: Steer Motor -> Spur/Belt -> Steer Gear -> Fork; Branch B: Drive Motor -> Belt/Pinion -> Coaxial Shaft -> Bevel -> Wheel).
+3. **Full-Motion Kinematic Validation ("Does it actually run?")**:
+   - Lock the base/chassis (`Grounded = True`), constrain every moving joint properly (including `RotateRotate` / gear ratios), and sweep **all real operating modes**:
+     - **Module level**: Full `0°–360°` continuous steering sweep + full `360°` wheel/pinion spin (check set-screws, collars, cables, and forks at `0°/90°/180°/270°` = `0` collisions).
+     - **Robot level**: Verify every locomotion mode (e.g., holonomic/swerve: Forward, Sideways/Strafe, Diagonal, In-Place Spin, and Simultaneous Spin-While-Driving).
+4. **Mandatory 3-View Visual Inspection**:
+   - Always inspect: (a) **Assembled high-contrast multi-angle** (distinct colors for frame, gears, motors, tires, hardware), (b) **Exploded per-part stack** (proving assembly order), and (c) **Ghost/X-Ray or swept motion poses** (proving internal gear mesh & clearance).
