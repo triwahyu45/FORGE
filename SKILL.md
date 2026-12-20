@@ -2,7 +2,7 @@
 name: forge
 description: "3D Parametric CAD & Engineering suite (FreeCAD 1.1 XML-RPC/FEM, Inventor 2026/2027 COM/MCP, build123d/cadgen) with STEP interference QA and support-free FDM DFM. Use for parametric CAD/STEP/STL/FEM; NOT Blender PBR (atelier) or web 3D (prism)."
 license: MIT
-compatibility: Windows (FreeCAD 1.1 + freecad-mcp) or cross-platform uvx cadgen/build123d
+compatibility: FreeCAD 1.1 CLI or freecad-mcp, Python 3.10+, build123d/cadgen
 ---
 
 # FreeCAD MCP Integration & Automation Hub
@@ -12,47 +12,27 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 ## Scope & Trigger Context
 
 - **Trigger Keywords**: FreeCAD, CAD, 3D parametric modeling, STEP/STL export, Part workbench, PartDesign, Sketcher, FreeCAD script, FreeCAD FEM analysis, `freecad-mcp`.
-- **MCP Server Name**: `freecad` (configured in `Antigravity global mcp_config.json`).
+- **MCP Server Name**: `freecad`.
 
-## Verified Paths, Commands & Schemas
+## CLI & MCP Setup
 
-- **FreeCAD 1.1 Executables**:
-  - GUI: `C:\Program Files\FreeCAD 1.1\bin\FreeCAD.exe`
-  - Headless CLI: `C:\Program Files\FreeCAD 1.1\bin\FreeCADCmd.exe`
-- **FreeCAD Addon Mod Directories**:
-  - FreeCAD 1.1: `%APPDATA%\FreeCAD\v1-1\Mod\FreeCADMCP\`
-  - FreeCAD unversioned / fallback: `%APPDATA%\FreeCAD\Mod\FreeCADMCP\`
-  - **Required Structure**: Directory must contain `InitGui.py` directly (e.g. `%APPDATA%\FreeCAD\v1-1\Mod\FreeCADMCP\InitGui.py`).
-- **Antigravity Global MCP Entry** (`Antigravity global mcp_config.json`):
-  ```json
-  "freecad": {
-    "command": "%USERPROFILE%\\.local\\bin\\uvx.exe",
-    "args": [
-      "freecad-mcp",
-      "--freecadcmd",
-      "C:\\Program Files\\FreeCAD 1.1\\bin\\FreeCADCmd.exe"
-    ]
-  }
-  ```
+- Run the installed CLI as `FreeCADCmd` or `freecadcmd`. For MCP, use `uvx freecad-mcp` with `--freecadcmd` pointing to the executable when it is outside PATH.
+- See [Windows CAD paths](references/windows-cad-paths.md) for FreeCAD 1.1 paths, addon layout, and MCP setup.
 - **RPC Listener Port**: `127.0.0.1:9875` (XML-RPC).
 
 ## Proven Fast-Path Workflows
 
 ### 1. Activating the Addon in FreeCAD GUI
-1. Launch FreeCAD GUI (`FreeCAD.exe`).
+1. Launch FreeCAD GUI.
 2. Switch workbench dropdown to **MCP Addon**.
 3. In the toolbar, click **Start RPC Server**.
 4. FreeCAD Report View displays: `RPC server listening on 127.0.0.1:9875`.
 5. *(Optional Auto-Start)*: In FreeCAD, go to **Edit → Preferences → MCP Addon** and enable **Auto-start RPC server on startup**.
 
 ### 2. Verification Commands
-- Check TCP port listener:
-  ```powershell
-  Test-NetConnection -ComputerName 127.0.0.1 -Port 9875
-  ```
-- Check XML-RPC ping from Python:
-  ```powershell
-  py -3.12 -c "import xmlrpc.client; s = xmlrpc.client.ServerProxy('http://127.0.0.1:9875'); print(s.ping()); print(s.get_rpc_status())"
+- Ping the running XML-RPC listener with Python:
+  ```sh
+  python -c "import xmlrpc.client; s = xmlrpc.client.ServerProxy('http://127.0.0.1:9875'); print(s.ping()); print(s.get_rpc_status())"
   ```
 
 ### 3. Core MCP Tool Operations
@@ -63,15 +43,13 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 - `get_objects(doc_name)` / `get_object(name, doc_name)`: Inspects geometric hierarchy and attributes.
 - `get_view(...)`: Captures high-resolution viewport screenshots from active FreeCAD window.
 - `execute_code(code)`: Runs Python code synchronously in the active FreeCAD session.
-- `execute_code_headless(code, timeout)`: Runs batch scripts via `FreeCADCmd.exe` without GUI.
+- `execute_code_headless(code, timeout)`: Runs batch scripts via the FreeCAD CLI without GUI.
 - `run_fem_analysis(...)`: Executes FEA simulation pipelines on solids.
 
 ## Dead-Ends, Pitfalls & Verified Fixes
 
-- `[WinError 10061 / Connection Refused]` -> FreeCAD GUI is closed or the "Start RPC Server" button was not clicked. -> Verify FreeCAD is running and port 9875 is listening.
+- **Connection refused:** Check that FreeCAD is running and its RPC listener has started.
 - `[Subdirectory nesting in Mod]` -> Extracting `freecad-mcp` root into `Mod` makes FreeCAD miss `InitGui.py`. -> The directory inside `Mod` must be named `FreeCADMCP` and contain `InitGui.py` directly at top level.
-- `[Windows PowerShell execution policy blocks .ps1 shims]` -> Calling `uvx.ps1` fails with execution policy error. -> Call `%USERPROFILE%\.local\bin\uvx.exe` directly.
-- `[FreeCAD not in PATH]` -> Headless execution fails when `FreeCADCmd` cannot be located. -> Explicitly supply `--freecadcmd "C:\Program Files\FreeCAD 1.1\bin\FreeCADCmd.exe"` in MCP args.
 - **Video-to-CAD reference frames**: Read video rotation metadata and normalize orientation before measuring. Keep the source aspect ratio when making contact sheets; letterbox instead of forcing portrait frames into landscape tiles. Use known physical dimensions to register planes, and label a plane homography as an envelope/placement check, not a full 3D camera calibration.
 
 ## Token-Saving Shortcuts
@@ -91,16 +69,9 @@ Before delivering any CAD model or STEP/STL export:
 1. Verify single-solid positive volume, floor grounding, and zero pairwise boolean overlaps (`overlap_volume == 0`) on the saved `.step` file.
 2. Verify **real assemblyability (DFA)** via an exploded per-part stack check (no trapped fasteners or uninsertable gears) and **true kinematic/gear-train function** (exact mesh center distance / bevel cone vertex, free coaxial bearing separation, `0` collisions across full `360°` sweep and real operating modes).
 3. Capture multi-angle viewport previews (`assembled`, `exploded`, and `ghost/x-ray` or swept motion poses via `get_view()` or preview script) with high-contrast part coloring and inspect visually before reporting done.
+4. Audit exported meshes with [cad_qa.py](scripts/cad_qa.py): `python -B scripts/cad_qa.py part.stl assembly.obj --strict --json`. Check topology and signed volume separately from the strict grounding and degeneracy gate.
 
-## Weekly Update Check (Read-Only)
+## Updates & Feedback (Optional)
 
-At most once every 7 days, if `~/.config/arsenal/check_updates.py` exists, run `python -B ~/.config/arsenal/check_updates.py --quiet`. It compares local commit SHAs against public `triwahyu45/ARSENAL/skills.lock` over HTTPS with zero telemetry, zero user/device identifiers, and never auto-overwrites files. When an update exists, notify the user with the manual update command (`git pull --ff-only` or re-run the installer); stay silent otherwise. Disable anytime with `--disable`.
-
-## Optional Skill Feedback (One-Time Consent)
-
-The ARSENAL installer asks once (default **off**). Standalone setup may offer the same choice once during installation. During tasks, missing or outdated `~/.config/arsenal/feedback.json` means off. Never interrupt work for feedback or queue reports without opt-in. Consent applies across ARSENAL skills and can be revoked with `python -B ~/.config/arsenal/report_feedback.py --consent off`.
-
-When the user explicitly reports a problem, correction, or improvement to this skill, an opted-in agent may submit only the skill name, category, concise generalized summary, and optional verified fix. Never copy raw prompts, transcripts, files, user/account identifiers, credentials, or passive usage data. Do not ask again for each report after consent.
-
-Use `python -B ~/.config/arsenal/report_feedback.py --skill SKILL --kind correction|bug|feature|learning --title "short title" --summary "sanitized summary" [--fix "verified fix"] --submit`. The helper verifies an owner-only private inbox; if it is unavailable, it keeps the redacted report in the local outbox. Never submit to a public repo, issue, discussion, or URL. If the helper is missing, do not create a public fallback.
-
+- **Weekly update check (read-only):** At most every 7 days, if `~/.config/arsenal/check_updates.py` exists, run `python -B ~/.config/arsenal/check_updates.py --quiet` (zero telemetry, never auto-overwrites; disable with `--disable`).
+- **Private feedback (opt-in):** Missing/outdated `~/.config/arsenal/feedback.json` means **off**; never interrupt work or send raw prompts, transcripts, files, IDs, or telemetry. Only when the user explicitly reports a skill issue/improvement while opted in, run `python -B ~/.config/arsenal/report_feedback.py --skill FORGE --kind correction|bug|feature|learning --title "..." --summary "..." [--fix "..."] --submit` (owner-only private inbox or local outbox; never public fallback; revoke with `--consent off`).
