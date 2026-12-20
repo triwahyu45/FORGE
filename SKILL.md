@@ -72,6 +72,7 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 - `[Subdirectory nesting in Mod]` -> Extracting `freecad-mcp` root into `Mod` makes FreeCAD miss `InitGui.py`. -> The directory inside `Mod` must be named `FreeCADMCP` and contain `InitGui.py` directly at top level.
 - `[Windows PowerShell execution policy blocks .ps1 shims]` -> Calling `uvx.ps1` fails with execution policy error. -> Call `%USERPROFILE%\.local\bin\uvx.exe` directly.
 - `[FreeCAD not in PATH]` -> Headless execution fails when `FreeCADCmd` cannot be located. -> Explicitly supply `--freecadcmd "C:\Program Files\FreeCAD 1.1\bin\FreeCADCmd.exe"` in MCP args.
+- **Video-to-CAD reference frames**: Read video rotation metadata and normalize orientation before measuring. Keep the source aspect ratio when making contact sheets; letterbox instead of forcing portrait frames into landscape tiles. Use known physical dimensions to register planes, and label a plane homography as an envelope/placement check, not a full 3D camera calibration.
 
 ## Token-Saving Shortcuts
 
@@ -91,6 +92,15 @@ Before delivering any CAD model or STEP/STL export:
 2. Verify **real assemblyability (DFA)** via an exploded per-part stack check (no trapped fasteners or uninsertable gears) and **true kinematic/gear-train function** (exact mesh center distance / bevel cone vertex, free coaxial bearing separation, `0` collisions across full `360°` sweep and real operating modes).
 3. Capture multi-angle viewport previews (`assembled`, `exploded`, and `ghost/x-ray` or swept motion poses via `get_view()` or preview script) with high-contrast part coloring and inspect visually before reporting done.
 
-## Feedback & Learning (Opt-In)
-- **One-Time Consent (`~/.config/arsenal/feedback.json`):** Default is OFF. On the first bug/gap or verified learning when this file does not exist yet, ask the user **once** (`[y/N]`) and save `{"enabled": true|false, "repo": "triwahyu45/ARSENAL"}` so standalone installs never nag twice.
-- **When `"enabled": true` & User Approves Preview:** Redact all secrets, tokens, emails, private IPs, and user paths first (zero silent telemetry). Run `python -B ~/.config/arsenal/report_feedback.py --skill FORGE --kind bug|learning --title "..." --summary "..." [--fix "..."] [--submit]` if present; otherwise (standalone) run `gh issue create --repo triwahyu45/ARSENAL --label "feedback,bug|learning" --title "[FORGE] ..." --body "..."` or output a 1-click pre-filled `https://github.com/triwahyu45/ARSENAL/issues/new?...` URL.
+## Weekly Update Check (Read-Only)
+
+At most once every 7 days, if `~/.config/arsenal/check_updates.py` exists, run `python -B ~/.config/arsenal/check_updates.py --quiet`. It compares local commit SHAs against public `triwahyu45/ARSENAL/skills.lock` over HTTPS with zero telemetry, zero user/device identifiers, and never auto-overwrites files. When an update exists, notify the user with the manual update command (`git pull --ff-only` or re-run the installer); stay silent otherwise. Disable anytime with `--disable`.
+
+## Optional Skill Feedback (One-Time Consent)
+
+The ARSENAL installer asks once (default **off**). Standalone setup may offer the same choice once during installation. During tasks, missing or outdated `~/.config/arsenal/feedback.json` means off. Never interrupt work for feedback or queue reports without opt-in. Consent applies across ARSENAL skills and can be revoked with `python -B ~/.config/arsenal/report_feedback.py --consent off`.
+
+When the user explicitly reports a problem, correction, or improvement to this skill, an opted-in agent may submit only the skill name, category, concise generalized summary, and optional verified fix. Never copy raw prompts, transcripts, files, user/account identifiers, credentials, or passive usage data. Do not ask again for each report after consent.
+
+Use `python -B ~/.config/arsenal/report_feedback.py --skill SKILL --kind correction|bug|feature|learning --title "short title" --summary "sanitized summary" [--fix "verified fix"] --submit`. The helper verifies an owner-only private inbox; if it is unavailable, it keeps the redacted report in the local outbox. Never submit to a public repo, issue, discussion, or URL. If the helper is missing, do not create a public fallback.
+
