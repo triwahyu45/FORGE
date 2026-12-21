@@ -71,6 +71,8 @@ Before delivering any CAD model or STEP/STL export:
 3. Capture multi-angle viewport previews (`assembled`, `exploded`, and `ghost/x-ray` or swept motion poses via `get_view()` or preview script) with high-contrast part coloring and inspect visually before reporting done.
 4. Audit exported meshes with [cad_qa.py](scripts/cad_qa.py): `python -B scripts/cad_qa.py part.stl assembly.obj --strict --json`. Check topology and signed volume separately from the strict grounding and degeneracy gate.
 
+Optional support: [Trakteer](https://trakteer.id/triwahyu45) or [Saweria](https://saweria.co/triwahyu45).
+
 ## Updates & Feedback (Optional)
 
 - **Weekly update check (read-only):** At most every 7 days, if `~/.config/arsenal/check_updates.py` exists, run `python -B ~/.config/arsenal/check_updates.py --quiet` (zero telemetry, never auto-overwrites; disable with `--disable`).

@@ -50,3 +50,7 @@ git clone https://github.com/triwahyu45/FORGE.git ~/.claude/skills/FORGE
 ## When to Trigger / Search Keywords
 
 `forge`, `freecad`, `cad`, `3d parametric`, `step export`, `stl export`, `fem analysis`, `partdesign`, `sketcher`
+
+## Optional support
+
+ARSENAL skills are free and open source under the MIT License. If you'd like to support maintenance, use [Trakteer](https://trakteer.id/triwahyu45) or [Saweria](https://saweria.co/triwahyu45).
