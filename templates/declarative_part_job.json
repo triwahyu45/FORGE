@@ -1,0 +1,62 @@
+{
+  "job_name": "FlangedHousing",
+  "units": "mm",
+  "projection": "third_angle",
+  "scale": "1:1",
+  "backend": "freecad",
+  "reference_volume_mm3": null,
+  "volume_tolerance_pct": 0.1,
+  "features": [
+    {
+      "name": "Foot",
+      "op": "extrude",
+      "spec": "rectangular base 90x90 mm, height 12 mm, centered on XY origin"
+    },
+    {
+      "name": "Body",
+      "op": "revolve",
+      "spec": "stepped outer profile R28 mm -> R20 mm, total height 64 mm around Z axis"
+    },
+    {
+      "name": "Pipe",
+      "op": "extrude",
+      "spec": "circle R15 mm, length 18 mm from top face"
+    },
+    {
+      "name": "Bore",
+      "op": "cut",
+      "spec": "circle R7.5 mm, through all along Z axis"
+    },
+    {
+      "name": "FootBolt",
+      "op": "cut",
+      "spec": "diameter 10 mm, depth 12 mm on PCD 70 mm"
+    },
+    {
+      "name": "FootBolts",
+      "op": "pattern_circular",
+      "spec": "seed FootBolt, count 4x, PCD 70 mm around Z axis"
+    },
+    {
+      "name": "PipeBlend",
+      "op": "fillet",
+      "spec": "R4 mm on Pipe-to-Body junction edge"
+    },
+    {
+      "name": "EndChamfer",
+      "op": "chamfer",
+      "spec": "1 mm at 45 deg on outer top rim"
+    },
+    {
+      "name": "PipeThread",
+      "op": "thread",
+      "spec": "G 3/4 internal thread callout on upper bore"
+    }
+  ],
+  "qa_gates": {
+    "require_all_sketches_locked": true,
+    "require_named_features": true,
+    "check_step_interference": true,
+    "export_formats": ["native", "step"]
+  }
+}

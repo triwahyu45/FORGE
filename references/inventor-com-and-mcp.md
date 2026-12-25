@@ -42,6 +42,8 @@ inv.Visible = True                          # False can hang some dialogs; keep 
 - `[Silent wrong sizes by 10x]` -> passed mm to cm API -> always go through the `mm()` helper.
 - `[ReplaceReference leaves originals referenced]` -> copied assembly still opens originals -> replace every descriptor, re-open, check referenced paths.
 - `[Late-bound AttributeError on ComponentDefinition]` -> missing `CastTo`.
+- **Codex Desktop launch fallback, verified Dec 2026**: if the approved normal `/Automation` launch from the exec host returns `WinError 740`, but the user has explicitly authorized desktop interaction, launch the already installed Inventor app through Computer Use (`list_apps()` -> select the returned Inventor app -> `launch_app()` -> refresh/select its single returned window). Then attach from Python 3.12 with the CLSID `GetActiveObject` recipe above; this successfully allowed COM edits to save an `.ipt` and `.iam` without mouse-driven CAD edits. Do not click UAC/security prompts, force `RUNASINVOKER`, or change registry settings. If Computer Use cannot expose one targetable Inventor window, stop and report that blocker.
+- **Codex MCP status distinction**: a one-session override `codex -c mcp_servers.inventor.enabled=true ...` reports the config as enabled, but a Codex CLI session still may expose no Inventor tools if the stdio server cannot connect. Keep the Autodesk forum's named-pipe `UnauthorizedAccessException` separate from COM launch/elevation errors; the forum thread did not confirm a fix. A same-session Python COM attach is a tested fallback when available.
 
 ## 2. Official Inventor MCP Server (`InvMcpStdio.exe`, Inventor 2027.2+)
 
@@ -54,3 +56,9 @@ inv.Visible = True                          # False can hang some dialogs; keep 
   ```
 - **Best hybrid workflow**: Python COM = deterministic, scriptable multi-part / assembly generation (headless-style batch, STEP export, interference gate). Inventor MCP = live interactive edits and inspection of the open document by the agent. Use `/InvRO` when only inspecting a user's original files so nothing can be modified.
 - Diagnose quickly: run the exe with the arg from PowerShell and check `$LASTEXITCODE` (1 = missing args, 2 = no Inventor running).
+
+### Codex Desktop named-pipe startup failure (Autodesk forum report, Dec 2026)
+
+- A Codex Desktop report for Inventor 2027.2 showed `UnauthorizedAccessException` at `NamedPipeClientStream.TryConnect`, followed by `connection closed: initialize response` / `Tools unavailable`. This indicates the server failed while opening the Windows named pipe inside Codex's restricted execution environment; it does **not** by itself prove an Autodesk Assistant, Inventor, or MCP protocol defect.
+- Verify the exact config shape is `[mcp_servers.inventor]`, the official `InvMcpStdio.exe` path, `args = ["/Inventor"]`, and `enabled = true`; then restart Codex. The forum thread had not established a confirmed fix, so treat these as setup checks, not a resolution.
+- Keep this separate from COM `WinError 740` / integrity-level mismatches: MCP named-pipe denial and Inventor elevation are different failure points. Also, the official MCP server does not launch Inventor; a compatible Inventor session must already be running. If Codex's restricted MCP host blocks the pipe, do not infer that changing COM ProgID, waiting longer, or elevating Inventor fixes that pipe error.
