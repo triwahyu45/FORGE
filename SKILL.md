@@ -65,6 +65,11 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 
 ---
 
+## Example Prompt → Output
+
+- *Prompt:* "Design a support-free PETG bracket for an M3-mounted servo and verify printability."
+- *Output:* Parametric script + `.step`/`.stl` exports + `python -B scripts/cad_qa.py bracket.stl --strict --json` passing + multi-angle preview PNGs.
+
 ## Mandatory Self-Audit Gate
 
 Before delivering any CAD model or STEP/STL export:
