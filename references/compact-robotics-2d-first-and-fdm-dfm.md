@@ -18,6 +18,9 @@ Load when designing a compact 3D-printed mechanism (e.g. coaxial differential sw
 - **Flat top deck**: counterbored flush M3 heads, 20x20 mm M3 grid, cable slots; mount encoders/sensors under the deck so the top stays free for electronics.
 - Estimate filament (lightweight trusses ~180-220 g for a 3-module base) and confirm each part fits the printer bed (e.g. 220x220 mm).
 
+- **Audit added material in assembly coordinates.** Recover the print-to-assembly transform before making a support-free gusset. Clip the trial taper to the actual shoulder footprints, subtract the original part, then check the added volume against surrounding solids and cable/pin passage witnesses. Record the original seating contact separately from new interference. A short, one-sided snap-lip cantilever is assessed by its projection, while a bridge needs anchors at both ends.
+- **Bound rotation-invariant clearances once.** For coaxial neighbors, bound the trial with its radius and Z envelope. Use conservative radial and axial bounds from CAD faces to exclude separated parts over the entire rotation. Use exact pose checks on the remaining moving parts and label lower bounds separately from measured minimum distances.
+
 ## 3. Coaxial differential (two-motor) math
 - Two motors drive two coaxial rings (outer/inner); wheel speed ∝ difference, steering ∝ sum. With ring teeth `Z_ring_outer/inner`, motor pinion `Z_motor_pinion`, wheel bevel `Z_wheel_bevel`:
   `total_drive_reduction = (Z_ring_outer / Z_motor_pinion) / (Z_ring_inner / Z_wheel_bevel)`
@@ -41,3 +44,22 @@ Never declare a mechanism "done" from a static zero-interference check alone. Be
      - **Robot level**: Verify every locomotion mode (e.g., holonomic/swerve: Forward, Sideways/Strafe, Diagonal, In-Place Spin, and Simultaneous Spin-While-Driving).
 4. **Mandatory 3-View Visual Inspection**:
    - Always inspect: (a) **Assembled high-contrast multi-angle** (distinct colors for frame, gears, motors, tires, hardware), (b) **Exploded per-part stack** (proving assembly order), and (c) **Ghost/X-Ray or swept motion poses** (proving internal gear mesh & clearance).
+
+## 5. CuraEngine 5.14+ Direct-Drive PETG Slicing & Per-Layer G-Code QA
+Verified lessons for high-reliability, low-waste PETG slicing (apply as general rules, re-measure on each machine):
+
+- **Layer-0 mid-plane recess trap**: CuraEngine samples Layer 0 at `layer_height_0 / 2`. A slight bottom recess sitting just above that plane drops all bottom `SKIN` silently, making Layer 1 bridge in mid-air. Always compare horizontal cross-section areas just below and above `layer_height_0 / 2`; flatten the recess in CAD **or** increase `layer_height_0` per-part (then re-verify ceiling/pocket Z shifts).
+- **Brimless wide parts vs tiny-base brim**: High bed heat (`85–90 °C` PETG) plus hot nozzle squish closes narrow `~0.20 mm` brim gaps into welded seams. Drop brim entirely on wide flat parts (keep `3×` outer injected skirt for priming), set `support_brim_enable=False`, `brim_location="outside"`, `material_flow_layer_0=100%`, and keep brim only on tiny-base/tall parts (use `~0.35 mm` easy-peel gap, or wider `6 mm` brim for `<20 mm²` footprints).
+- **Cura 5.14+ fan & support verification traps**:
+  - Set `skin_support_fan_speed` equal to max part fan (its default `100%` spikes silently on skin paths).
+  - Verify **zero `M106`** inside `;LAYER:0` — tiny brimless parts can emit mid-ramp cooling fan lines on Layer 0; clamp Layer 0 to `M107`.
+  - When parsing G-code, filter out `Z-hop` travel elevations so they are not misread as interleaved `0.02 mm` support layers.
+  - After changing `layer_height` on any supported gear/housing (e.g. `0.14 -> 0.16 mm`), verify **every** horizontal overhang Z band still has `SUPPORT-INTERFACE` segments — a small height bump can silently drop an entire upper shelf's tree support.
+- **Bolt-bore protection & 1-layer sacrificial bridge membrane**:
+  - With `support_type="everywhere"`, add explicit `anti_overhang_mesh` blockers plus post-slice XY keepout clipping inside small bolt bores and assert `0` hits per bore.
+  - For internal hex/counterbore steps over a smaller bore where flipping worsens bed contact, add a **1-layer sacrificial bridge membrane** (thickness = 1× `layer_height`, `wall_line_count=1`, `skin_outline_count=0`, `bridge_settings_enabled=True`) so the slicer deposits straight two-sided anchored chords instead of floating concentric rings; drill/punch out cleanly during assembly.
+- **Fast-safe PETG flow & stringing balance**:
+  - Prefer `cubic` infill over `gyroid`, higher travel speed (`210–220 mm/s`), modest `Z-hop` (`0.2 mm`), and capped `combing` (`10–15 mm`) to cut print time and snap stringing oozes without over-driving melt flow.
+  - Match nozzle temperature to actual volumetric flow and thermistor behavior: running near PETG's floor (`~230 °C`) starves fast `100+ mm/s` extrusion into dashed blobs; tune upward to the lowest smooth continuous flow point, and avoid running PTFE-lined hotends continuously above `250 °C` on multi-hour prints.
+  - Before trusting external chamfer/gusset edits, run full assembly interference & rotating-sweep checks — a 45° gusset that clears moving parts can still clash with a static housing neighbor.
+  - Keep firmware/printer checks grounded in the official vendor wiki: note bed-before-nozzle heat ordering on startup, check for nozzle-throat/PTFE leaks when dark scorched specks appear, avoid directional external room fans during printing, and cool bed gently before removing PETG parts.
