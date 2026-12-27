@@ -50,6 +50,8 @@ Check every part **in its print orientation** (not assembly pose) before slicing
 - **Tool & plug access:** clear `Ø8 × 55 mm` screwdriver entry corridor at the assembly step where each screw goes in; verify linear insertion paths and keep-outs for JST/USB plugs.
 - **Bed-face text & flat decks:** engrave labels `0.6 mm` deep (never emboss raised text on the bed face); split two-sided decks into flat plates instead of mid-air bridges.
 - **Dual STL frames for moving parts:** export `part_print.stl` flat at `z = 0` for print checks and `part_asm_frame.stl` pivot-centered for hinge/joint simulation.
+- **PCB/header pin access & global floating fasteners:** run [`../templates/freecad_assembly_audit.py`](../templates/freecad_assembly_audit.py) across every module to verify every pin/header hole has an unobstructed vertical path (clash checks alone miss blocked pins) and every bolt/nut has `AABB gap ≤ 0.1 mm` to a structural solid.
+- **Micro-fillet STL seams & honest support labels:** seal open boundary loops on small `R=0.6–0.7 mm` fillets via [`../templates/stl_loop_cap.py`](../templates/stl_loop_cap.py) before running `cad_qa.py --strict`. If CuraEngine CLI crashes on `tree` support (`rc=2`), verify the base slice and explicitly label `TREE_SUPPORT` parts (`+15–30%` estimated time) + `brim` when bed contact `< 100 mm²`.
 - **Printer-agnostic slicing notes:** specify bed size, nozzle, layer height, wall count, and infill — avoid locking docs to a single printer brand.
 
 ---
@@ -90,3 +92,13 @@ Check every part **in its print orientation** (not assembly pose) before slicing
 - **Standard group split:** visual meshes in `group="2"` (`contype="0" conaffinity="0" density="0" mass="0"`), convex collision hulls in `group="3"` (carrying volume-proportional mass + semi-transparent `rgba`), affordance sites in `group="4"`.
 - **Unanchored fixtures:** test tabletop bases with `<freejoint>` across realistic friction (`μ = 0.15–0.80`) and keep base slip `≤ 3.0 mm` (add rubber-foot pockets when needed).
 - **Rigid vs. passive variants:** mark clearly what is sim-verified vs. physically verified before printing.
+
+---
+
+## 6. Steered Wheel, Knuckle & Linkage CAD Rules (`TITAN` Ackermann Handoff)
+
+When designing steerable front axles for RC cars, rovers, or Ackermann competition robots:
+- **Double-shear clevis + rigid kingpin (never a flat hinge):** sandwich the steering knuckle between upper and lower clevis tabs on a shoulder bolt or flanged bearings (`625ZZ`/`608ZZ`) so vertical bumps cannot twist wheel camber.
+- **Rear-axle midpoint arm angle:** angle each rear-facing steering arm inward toward the center of the rear axle (`θ = atan2(W/2, L)`) so one rigid tie rod approximates true inner/outer Ackermann steering angles (math/firmware in `TITAN` `references/ackermann-steering-kinematics.md`).
+- **Scrub radius & caster:** keep the kingpin axis intersecting the ground close to tire contact center (low servo torque spikes) and tilt top kingpin rearward **`+3°–8°` positive caster** for natural self-centering.
+- **Full-lock tie-rod sweep:** verify `±35°` swept CAD poses maintain `≥ 2 mm` clearance against chassis rails, inner rims, and servo horns (`interference == 0`).
