@@ -65,6 +65,8 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 
 ---
 
+- Export CAD-verified link mass, CoM and inertia tensors in known frames and SI units to build the [TITAN Lagrangian $M(q), G(q)$ model](https://github.com/triwahyu45/TITAN/blob/main/references/lagrangian-hamiltonian-control.md).
+
 ## Example Prompt → Output
 
 - *Prompt:* "Design a support-free PETG bracket for an M3-mounted servo and verify printability."
