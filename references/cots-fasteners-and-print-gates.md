@@ -95,6 +95,11 @@ Check every part **in its print orientation** (not assembly pose) before slicing
 
 ---
 
+### OpenUSD and Isaac Sim
+- [SimReady Central](https://huggingface.co/blog/nvidia/simready-central-assets-robotics-ai-factories) packages assets against [SimReady Foundation](https://github.com/NVIDIA/simready-foundation) requirements → capabilities → versioned features → profiles. Set stage `metersPerUnit` and `upAxis`, apply `CollisionAPI` to collider prims and `RigidBodyAPI`/`MassAPI` to the applicable bodies, then run `simready-validate` against the target profile. Use the [Isaac Sim 6.3.0 USD asset catalog](https://docs.isaacsim.omniverse.nvidia.com/6.3.0/assets/usd_assets_overview.html) for reference robots and scenes.
+
+---
+
 ## 6. Steered Wheel, Knuckle & Linkage CAD Rules (`TITAN` Ackermann Handoff)
 
 When designing steerable front axles for RC cars, rovers, or Ackermann competition robots:
