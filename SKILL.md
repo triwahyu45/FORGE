@@ -51,6 +51,9 @@ Provides comprehensive control of FreeCAD parametric 3D CAD modeling, headless b
 - **Connection refused:** Check that FreeCAD is running and its RPC listener has started.
 - `[Subdirectory nesting in Mod]` -> Extracting `freecad-mcp` root into `Mod` makes FreeCAD miss `InitGui.py`. -> The directory inside `Mod` must be named `FreeCADMCP` and contain `InitGui.py` directly at top level.
 - **Video-to-CAD reference frames**: Read video rotation metadata and normalize orientation before measuring. Keep the source aspect ratio when making contact sheets; letterbox instead of forcing portrait frames into landscape tiles. Use known physical dimensions to register planes, and label a plane homography as an envelope/placement check, not a full 3D camera calibration.
+- **Collision-only audit missed blocked PCB pins:** `0 mm³` clash checks do not detect pin holes covered by solid housing plastic. Run vertical `section` + clearance cylinder checks across every module via [`templates/freecad_assembly_audit.py`](templates/freecad_assembly_audit.py) before slicing.
+- **Small `R=0.6–0.7 mm` fillets left open STL loops:** OCCT tessellation can leave micro-seams (`watertight: false`) even when B-Rep `isValid()` is `True`. Chain directed open half-edges into loops and fan-cap them cleanly with [`templates/stl_loop_cap.py`](templates/stl_loop_cap.py), then re-verify with `cad_qa.py --strict`.
+- **CuraEngine CLI `tree` support crash on Windows (`rc=2`):** Complex meshes can crash CuraEngine CLI when `support_enable=true`. Verify base slices via CLI and honestly flag `TREE_SUPPORT` parts (plus `+15–30%` estimated time) for Cura GUI slicing instead of hiding support needs.
 
 ## Token-Saving Shortcuts
 
