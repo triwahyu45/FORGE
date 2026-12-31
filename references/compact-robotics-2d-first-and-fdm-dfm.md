@@ -59,7 +59,23 @@ Verified lessons for high-reliability, low-waste PETG slicing (apply as general 
   - With `support_type="everywhere"`, add explicit `anti_overhang_mesh` blockers plus post-slice XY keepout clipping inside small bolt bores and assert `0` hits per bore.
   - For internal hex/counterbore steps over a smaller bore where flipping worsens bed contact, add a **1-layer sacrificial bridge membrane** (thickness = 1× `layer_height`, `wall_line_count=1`, `skin_outline_count=0`, `bridge_settings_enabled=True`) so the slicer deposits straight two-sided anchored chords instead of floating concentric rings; drill/punch out cleanly during assembly.
 - **Fast-safe PETG flow & stringing balance**:
-  - Prefer `cubic` infill over `gyroid`, higher travel speed (`210–220 mm/s`), modest `Z-hop` (`0.2 mm`), and capped `combing` (`10–15 mm`) to cut print time and snap stringing oozes without over-driving melt flow.
+  - Prefer `cubic` infill over `gyroid` for print speed, higher travel speed (`210–220 mm/s`), modest `Z-hop` (`0.2 mm`), and capped `combing` (`10–15 mm`) to snap stringing oozes — **note:** `cubic` still crosses itself in the same layer like `grid`, so switch to **`gyroid` / `cross-hatch`** if nozzle scraping hits infill (wall scraping still needs Z-hop, flow, and overhang-cooling checks).
   - Match nozzle temperature to actual volumetric flow and thermistor behavior: running near PETG's floor (`~230 °C`) starves fast `100+ mm/s` extrusion into dashed blobs; tune upward to the lowest smooth continuous flow point, and avoid running PTFE-lined hotends continuously above `250 °C` on multi-hour prints.
   - Before trusting external chamfer/gusset edits, run full assembly interference & rotating-sweep checks — a 45° gusset that clears moving parts can still clash with a static housing neighbor.
   - Keep firmware/printer checks grounded in the official vendor wiki: note bed-before-nozzle heat ordering on startup, check for nozzle-throat/PTFE leaks when dark scorched specks appear, avoid directional external room fans during printing, and cool bed gently before removing PETG parts.
+
+## 6. 3D-Printed Capstan Drive (Zero-Backlash Cable Reduction)
+Ideal for backdrivable, quiet, zero-backlash robotic joints (quasi-direct-drive arms, gimbals, pan/tilt, haptic rigs) using a NEMA stepper/BLDC motor + Dyneema/braided steel cable + 3D-printed drum:
+
+- **Effective Pitch-Diameter Reduction Ratio:**
+  $$N = \frac{D_{\text{drum}} + d_{\text{cable}}}{d_{\text{pinion}} + d_{\text{cable}}}$$
+  *(always include cable thickness $d_{\text{cable}}$ — ignoring it skews small-pinion ratios significantly!)*
+- **Capstan (Eytelwein) Hold Equation:**
+  $$T_{\text{load}} \le T_{\text{hold}}\,e^{\mu\theta}$$
+  where $\mu$ is cable-to-drum friction (printed polymer groove + Dyneema/braided steel) and $\theta$ is total wrap angle in **radians** (e.g., `3–5` wraps around the threaded/grooved pinion so $e^{\mu\theta}$ prevents slip without crushing bearings).
+- **FDM Design Checklist (Zero-Backlash, Serviceable):**
+  1. **Threaded/grooved pinion sleeve** (printed accent sleeve over motor shaft + set-screw/D-cut) keeps cable wraps from climbing or overlapping.
+  2. **Two-groove drum + internal anchor/tensioner pocket** (e.g. trapped nut / wedge block / spring idler) so one cable pulls CW and the opposing leg pulls CCW with positive preload ($T_{\text{slack}} > 0$ under peak acceleration).
+  3. **Dual-bearing carrier sandwich** (upper/lower flanged plates bolted on corner standoffs around central drum bearings + outer lightening trusses) keeps radial cable preload strictly inside the housing, sparing the motor shaft.
+  4. **Serviceability:** expose cable anchor pocket on the top face so slack can be re-tensioned without disassembling the whole stack.
+  5. **Pitfalls:** cable creep/stretch over time (pre-stretch braided line & allow tensioner travel), sharp drum exit edges fraying strands (fillet groove exits), and low-temperature PLA deforming under sustained preload + motor heat (prefer **PETG/ABS/ASA/PA-CF**).
