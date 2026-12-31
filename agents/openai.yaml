@@ -1,0 +1,4 @@
+interface:
+  display_name: "FORGE"
+  short_description: "Build parametric CAD parts and verify exported geometry."
+  brand_color: "#8B5CF6"
