@@ -91,3 +91,14 @@ Alternative slicer toolpath for **up to 90° horizontal cantilevers** with **zer
 - **Critical Material & Physics Guardrails (Experimental Alpha):**
   - **PLA + 100% part cooling fan required:** each ring must freeze rigid before the next pass anchors laterally. **PETG, ABS, and PC are likely to fail** (PETG cools too slowly and delaminates under max fan).
   - **Slow & warp-prone on large spans:** thermal gradients, layer reheating, and nozzle pressure curl wide cantilevers upward — start with small overhangs and tune from the ~40 exposed expert parameters (log/compare results at `waveoverhangs.com`).
+
+## 8. Smooth Curved Top Surfaces — OrcaSlicer `Z Contouring` (`ZAA`)
+Micro-non-planar top-surface slicing in **OrcaSlicer 2.4+** that eliminates harsh stair-stepping on **upward-facing** domes, ramps, and organic shells without full unconstrained non-planar toolpaths (reel `@printfixes` `DhO17UiBeKi`, 2026-12-22).
+
+- **Path:** OrcaSlicer 2.4+ → **Expert mode → Print Settings → Quality → `Z contouring`**.
+- **How It Works:** Dynamically modulates Z within the normal horizontal layer stack on eligible upward-facing curved/sloped surfaces so molten beads hug the real 3D mesh contour instead of flat stacked steps.
+- **Core Settings Keys:**
+  - **`zaa_minimize_perimeter_height`** (*Minimize Wall Height Angle*, ~`35°` default): trims top-surface perimeter heights so edges blend smoothly across steeper slopes.
+  - **`zaa_min_z`** (*Minimum Z Height*): lower values give smoother curves (thinner local layers); higher values stay closer to nominal layer height for safer nozzle clearance.
+  - **`zaa_dont_alternate_fill_direction`**: keeps fill direction consistent across contoured top layers for cleaner visual finish.
+- **Limits & Safety:** Works on **upward-facing curves only** (never undersides). Substantially smoother, though mirror/paint finishes still need light sanding. Keep `zaa_min_z` conservative on parts with tall adjacent walls or bulky toolheads/cooling ducts (no full 3D toolhead collision simulator is run), and inspect the G-code preview before printing.
