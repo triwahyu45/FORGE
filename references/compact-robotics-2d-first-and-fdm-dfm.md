@@ -79,3 +79,15 @@ Ideal for backdrivable, quiet, zero-backlash robotic joints (quasi-direct-drive 
   3. **Dual-bearing carrier sandwich** (upper/lower flanged plates bolted on corner standoffs around central drum bearings + outer lightening trusses) keeps radial cable preload strictly inside the housing, sparing the motor shaft.
   4. **Serviceability:** expose cable anchor pocket on the top face so slack can be re-tensioned without disassembling the whole stack.
   5. **Pitfalls:** cable creep/stretch over time (pre-stretch braided line & allow tensioner travel), sharp drum exit edges fraying strands (fillet groove exits), and low-temperature PLA deforming under sustained preload + motor heat (prefer **PETG/ABS/ASA/PA-CF**).
+
+## 7. Experimental Support-Free Wave Overhangs (`OrcaSlicer-WaveOverhangs`)
+Alternative slicer toolpath for **up to 90° horizontal cantilevers** with **zero supports** (up to **39% less plastic** in the 2026 SSRN study, `doi.org/10.2139/ssrn.6640458`; reel `@printfixes` `DhXTKMUBM3I`).
+
+- **Tool & Setting:** Separate free fork **`dennisklappe/OrcaSlicer-WaveOverhangs`** (AGPL-3.0, port of `stmcculloch/PrusaSlicer-WaveOverhangs`, pluggable Andersons + Kaiser LaSO algorithms) → enable **`Use wave overhangs`** (Win/Mac/Linux).
+- **How It Actually Works (Supported Seed → Outward Ripples):** Never starts in floating empty air — the nozzle starts on the **supported anchor edge/pillar** (e.g., central column or wall) and extrudes **concentric curved wavefront rings outward** into open air. Each new ring adheres laterally to the previous solid ring (*"ripples on a pond"*), morphing around corners and holes with **no minimum angle threshold** (works on mild 50° lips up to 90° shelves).
+- **When to Use vs Standard Support-Free CAD:**
+  - **Use Wave Overhangs** for small, decorative, or one-piece **PLA** prototypes where support scars or splitting parts are unacceptable.
+  - **Keep Section 2 Split/45° Chamfer DFM** for **functional PETG/ABS/ASA/PA-CF robotics parts** (high strength, accurate mating faces, repeatable slicing).
+- **Critical Material & Physics Guardrails (Experimental Alpha):**
+  - **PLA + 100% part cooling fan required:** each ring must freeze rigid before the next pass anchors laterally. **PETG, ABS, and PC are likely to fail** (PETG cools too slowly and delaminates under max fan).
+  - **Slow & warp-prone on large spans:** thermal gradients, layer reheating, and nozzle pressure curl wide cantilevers upward — start with small overhangs and tune from the ~40 exposed expert parameters (log/compare results at `waveoverhangs.com`).
