@@ -36,6 +36,14 @@ Clean-room mechanical standards for parametric CAD, FDM-printable robot assembli
 | **608ZZ / 608-2RS** | `8.0 mm` | `22.0 mm` | `7.0 mm` | `19.6 mm` | `10.0 mm` |
 | **6806-2RS** | `30.0 mm` | `42.0 mm` | `7.0 mm` | `40.0 mm` | `32.0 mm` |
 
+#### Compliant Press-Fit Bearing Bore Fins (Tolerance-Proof FDM Pattern)
+Source: `@sovynx3d` (`DhLGLQ8gwiM`, 2026-12-20). Replaces rigid circular bearing bores (which jam or crack when filament spools or printers drift `-0.08` to `+0.15 mm`) with flexing cantilevered inner fins:
+- **3-Step Parametric CAD Pattern (Fusion / FreeCAD / `build123d` / Inventor):**
+  1. **T-Shaped Relief Slot Sketch:** concentric arc cavity behind the bore wall + radial entry cut splitting the arc into **2 opposing cantilevered fin arms**. Baseline starting dims (`0.4 mm` nozzle): **`Fin Wall = 1.20 mm`** (~3 perimeters), **`Gap Width = 0.80 mm`**.
+  2. **Through Extrude Cut:** cut straight through full bore thickness (demo: `-8.0 mm`).
+  3. **Circular Pattern:** **`Quantity = 6` over `360°`** (= 6 T-slots / 12 flexing fin arms anchored by 6 radial bridges).
+- **Behavior & Limits:** fins flex outward **`+0.25 mm`** to grip the outer race snugly across spool/printer variation (`test_coupon.stl` dry-fit first!). Keep outer radial ligament thick outside the relief slots (`≥ 2.0 mm`), add a subtle `0.5 mm × 45°` lead-in chamfer for easy bearing press-in, and verify **PETG/ABS/ASA** for sustained preload (PLA creeps under continuous spring stress).
+
 ---
 
 ## 2. Pre-Print FDM & Assembly Gates
