@@ -45,10 +45,16 @@ $$\varepsilon_{\max} \approx \frac{1.5 \cdot t \cdot y}{L^2}$$
 - **Print lying flat** so bending runs along layer lines, never across Z layers.
 - Engage the hook into a **window or slot** in the mating wall.
 
-### Print-in-Place (PIP) Hinges (`Dg0EzMSAGEN`)
-- Maintain **`>= 0.3 mm` radial/axial clearance** on every moving surface (`0.5 mm` on untuned printers).
-- Shape the hinge pin as a **`45°` cone** — prints support-free and self-centers inside the socket.
-- **Print lying flat** so layer lines run along the pin axis.
+### FDM Hinge Selection & CAD Matrix (`Dg0EzMSAGEN` + `@wu.lin.han` `Dgr-WAATALd` Joints 16–21)
+
+| Hinge Type | Hardware | Key Geometry & Orientation | Best Use |
+| :--- | :--- | :--- | :--- |
+| **Pin Hinge (Filament Axle)** | Raw **`1.75 mm` filament** cut flush | 3 coaxial knuckles (`2` outer + `1` center) with aligned through-bore + radial slip clearance; **`180°`** swing. | Cabinet/enclosure doors with near-zero BOM cost. |
+| **Cone Pin PIP Hinge** | None (print-in-place) | Opposing **`45°` coaxial cones** inside matching recesses; **`>= 0.3 mm`** radial/axial clearance (`0.5 mm` untuned); print **flat**, zero supports. | Single-print pre-assembled mechanisms. |
+| **Knuckle / Piano Hinge** | Single shared pin | Alternating multi-knuckle row flush at rear box-to-lid corner (e.g., `3 + 2` knuckles); **`180°+`** swing, wide load distribution. | Lids, trays, laptop-style shells, bins. |
+| **Indexing Hinge (Hirth Face-Ratchet)** | Central bolt + hex locknut + internal spring | Opposing perimeter rings of **`~16–20` symmetric V-teeth** (`~18°–22.5°` steps) pressed together axially by compression spring; crisp tactile clicks under load. | Tripod heads, camera mounts, stepped angle locks. |
+| **Friction Hinge (Split-Collar Torque)** | Transverse pinch screw + nut | Smooth shaft clamped by a **split collar block** with clamping ears; screw adjusts holding torque **post-print** (no press-fit tolerance guesswork). | Lamp arms, monitor/display stands, stepless holds. |
+| **Living Hinge (Monolithic Flexure)** | None (single piece) | Thin continuous **`0.4–0.6 mm`** web; use **TPU** over PLA/PETG for cycle life; **print on its side** so extruded strands run continuously *across* the fold (never across Z-layer lines). | Clamshell cases, flip-top caps, compliant lids. |
 
 ### 3D-Printed Threads — `>= M8` Only (`Dg5OoduAi0Y`)
 The first feather-thin thread edge prints as a blob that catches and cross-threads:
