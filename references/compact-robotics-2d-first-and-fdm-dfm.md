@@ -102,3 +102,15 @@ Micro-non-planar top-surface slicing in **OrcaSlicer 2.4+** that eliminates hars
   - **`zaa_min_z`** (*Minimum Z Height*): lower values give smoother curves (thinner local layers); higher values stay closer to nominal layer height for safer nozzle clearance.
   - **`zaa_dont_alternate_fill_direction`**: keeps fill direction consistent across contoured top layers for cleaner visual finish.
 - **Limits & Safety:** Works on **upward-facing curves only** (never undersides). Substantially smoother, though mirror/paint finishes still need light sanding. Keep `zaa_min_z` conservative on parts with tall adjacent walls or bulky toolheads/cooling ducts (no full 3D toolhead collision simulator is run), and inspect the G-code preview before printing.
+
+## 9. Support-Free Clean Bridging Trio (Bambu Studio / OrcaSlicer / PrusaSlicer)
+Fixes sagging/spaghetti horizontal bridge undersides without supports by combining **all 3 settings together** (source: `@elir.studio` `DhqZN_8obYP`, 2027-01-01; baseline PLA tuning with Bambu defaults in brackets):
+
+| Setting | Value (PLA) | Bambu Studio (`Advanced` ON) | OrcaSlicer / PrusaSlicer |
+| :--- | :--- | :--- | :--- |
+| **1. More Air (Bridge Fan)** | **`100%`** *(was `50%`)* | `Filament › Cooling › Part cooling fan › Fan speed for overhang` | Orca: `Cooling › Overhangs and external bridges fan speed` · Prusa: `Cooling › Bridges fan speed` |
+| **2. Slow Down (Bridge Speed)** | **`~25 mm/s`** *(was `50`)* | `Process › Speed › Other layers speed › Bridge` | Orca: `Speed › Overhang speed › Bridge, External` · Prusa: `Speed › Bridges` |
+| **3. Less Plastic (Bridge Flow)** | **`~0.90`** *(was `1.0`)* | `Process › Quality › Advanced › Bridge flow` | Orca: `Quality › Bridging › Bridge flow ratio` · Prusa: `Advanced › Flow › Bridge flow ratio` |
+
+- **Why all 3 together:** max air freezes molten strands before gravity drops them; `~25 mm/s` gives the fan time to solidify each bridge chord; `~0.90` flow pulls a lighter, taut straight strand across the span.
+- **Material caveat:** `100%` fan targets **PLA**; for **PETG** moderate bridge cooling (`~50–80%` to avoid delamination) and for **ABS/ASA** keep cooling minimal inside an enclosure.
