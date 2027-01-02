@@ -18,6 +18,14 @@ Clean-room mechanical standards for parametric CAD, FDM-printable robot assembli
 | **M6 × 1.0** | `6.4 mm` | `6.6 mm` | `11.0 × 6.5 mm` | `5.0 mm` |
 | **M8 × 1.25** | `8.4 mm` | `9.0 mm` | `14.5 × 8.6 mm` | `6.8 mm` |
 
+#### Plastic Enclosure Anti-Crack Rule & Embedded Magnet Pockets (`@beyond.solid`)
+- **No Countersunk (Conical) Screws in Plastic (`Dhkv-5XqxUi`):** Conical screw heads act as radial wedges driving outward hoop stress that splits 3D-printed/plastic covers (often days later under creep). Use **pan-head or flat-bearing SHCS** pressing straight down; for flush seating, cut a **flat counterbore pocket** **`+0.5 mm` wider** and **`+0.2 mm` deeper** than the screw head (e.g., M3 pan head `Ø6 × 2.4 mm` → Hole **`Ø3.4 mm`**, Pocket **`Ø6.5 mm × 2.6 mm` deep**).
+- **Hidden Neodymium Magnet Pockets (`DhiUZmFAbrU`, `.1 / .2 / .3` Rule):**
+  - **Press fit:** hole **`D + 0.1 mm`**.
+  - **Print-in-place (embedded pause):** pocket **`D + 0.2 mm` wide** and **`H + 0.2 mm` deep** → pause right before the roof bridge layer, drop the magnet in (use a non-magnetic brass nozzle or a dot of CA glue so hardened-steel nozzles cannot pull the magnet out), and resume printing over a `≥ 0.4–0.6 mm` roof.
+  - **Glue fit:** hole **`D + 0.3 mm`** (clearance for adhesive flow).
+  - **Polarity check:** mark and verify every magnet against a master jig before seating — one flipped magnet makes mating halves repel.
+
 ### Tapered Brass Heat-Set Inserts (Thermoplastics)
 
 | Thread | Insert Length | FDM Hole Ø | Min Boss OD | Min Hole Depth |
