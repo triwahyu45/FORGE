@@ -10,6 +10,13 @@ Quick quantitative lookup distilled from the `@beyond.solid` Dec 2026 DFM series
 Peak bending stress concentrates in the outer skin while the core carries minimal load (`5 walls + 10% infill` held **`~22%` more** than `2 walls + 42% infill` at identical weight):
 - **Rule:** Add perimeters first (**`4–5 walls`**), then set **`25–40%` infill**.
 
+### Print Orientation & Layer-Grain Load Path (`Dgc0SaLgyfZ`)
+Inter-layer bond is the weak spot (like wood grain): brackets printed standing up or flat on their back snap along layer lines at the root corner.
+1. **Identify the primary load path first** (where bending/pulling tension peaks).
+2. **Orient the part so force runs *along* continuous extruded strands**, never perpendicular across Z layers (e.g., print L-brackets on their **side**).
+3. **Fillet/round inside corners** so stress spreads across multiple strands instead of piling on one layer line.
+4. If no single orientation satisfies all loads, **split the part** and print each piece along its strongest axis.
+
 ### Horizontal Teardrop Holes (`DgwL9WpNg8B`)
 Circular horizontal holes print their upper crown in mid-air and sag undersized:
 - Give the bore a **`45°` pointed roof** (flatten the apex into a short bridge if vertical clearance is tight).
