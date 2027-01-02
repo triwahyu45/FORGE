@@ -51,7 +51,21 @@ Source: `@sovynx3d` (`DhLGLQ8gwiM`, 2026-12-20). Replaces rigid circular bearing
   2. **Through Extrude Cut:** cut straight through full bore thickness (demo: `-8.0 mm`).
   3. **Circular Pattern:** **`Quantity = 6` over `360°`** (= 6 T-slots / 12 flexing fin arms anchored by 6 radial bridges).
 - **Behavior & Limits:** fins flex outward **`+0.25 mm`** to grip the outer race snugly across spool/printer variation (`test_coupon.stl` dry-fit first!). Keep outer radial ligament thick outside the relief slots (`≥ 2.0 mm`), add a subtle `0.5 mm × 45°` lead-in chamfer for easy bearing press-in, and verify **PETG/ABS/ASA** for sustained preload (PLA creeps under continuous spring stress).
-- **Crush Ribs Alternative (Tight Bosses / Injection-Molding Style, `@beyond.solid` `DghxzQ9BvA9`):** When radial space around the bore is too tight for `1.2 mm` fin walls + `0.8 mm` relief slots (where a `0.1 mm` error either lets the outer race spin/wear or cracks the housing and binds/overheats the bearing), model the main bore slightly **oversize** (`+0.1–0.2 mm`) and add **`>= 3` tiny axial crush ribs** around the inside wall (`~0.1–0.2 mm` interference at rib tips). On press-in, only the rib tips deform → concentric, tight fit with zero cracks and zero race pinch. Always add a **lead-in chamfer** (`0.5 mm × 45°`) and **press strictly on the outer bearing ring** (never through the inner ring/balls). *Picker:* use **Crush Ribs** for compact/permanent press-fits in thin bosses; use **Compliant Fins** when outer wall space allows and you want elastic tolerance absorption (`+0.25 mm`) or repeated bearing swaps.
+- **Crush Ribs Alternative (Tight Bosses / Injection-Molding Style, `@beyond.solid` `DghxzQ9BvA9`):** When radial space around the bore is too tight for `1.2 mm` fin walls + `0.8 mm` relief slots (where a `0.1 mm` error either lets the outer race spin/wear or cracks the housing and binds/overheats the bearing), model the main bore slightly **oversize** (`+0.1–0.2 mm`) and add **`>= 3` tiny axial crush ribs** around the inside wall (`~0.1–0.2 mm` interference at rib tips). On press-in, only the rib tips deform → concentric, tight fit with zero cracks and zero race pinch. Always add a **lead-in chamfer** (`0.5 mm × 45°`) and **press strictly on the outer bearing ring** (never through the inner ring/balls).
+
+#### Swept Cantilever Toothed Pin-Holes & Flex-Tab Studs (`@stud.academy` / `DhXv7P1yoJi`)
+Source: `@stud.academy` (`DhXv7P1yoJi`, `studacademy.net`, 2027-01-02). Solves FDM small-hole shrinkage (*chord cutting* — as the nozzle drags hot filament along a tight inner curve like `Ø5 mm`, the bead pulls inward across the arc so every printer/spool shrinks the bore differently; oversizing cures jams only by rattling on looser printers).
+- **12-Tooth Swept Cantilever Bore (Female Pin Hole):**
+  - Arrange **12 curved, swept cantilever blade teeth** (`~30°` spacing around `360°`), all curving in the **same rotational direction** (not straight radial ribs).
+  - Leave a **crescent-shaped relief pocket** behind each tooth blade and frame the opening with a slight **stepped/beveled circular outer rim**.
+  - Set the inscribed tip circle **intentionally slightly undersized**: on a tight printer the blades flex outward into their relief pockets; on a loose printer the spring tips still maintain radial preload on the pin (`zero sanding/scaling`). For horizontal beam pin holes, include sacrificial/built-in support geometry when bridges would sag.
+- **Flex-Tab Studs (Male Snap Counterpart) & Universal Modular Grid:**
+  - Replace rigid solid cylindrical studs with slotted **flex-tab studs** that yield slightly on insertion and hold snap preload across `0.4 mm` nozzles in PLA, PETG, and ABS *(exact tooth thickness / relief-gap mm are not published on screen — tune via a quick dry-fit test coupon!)*.
+  - Keep every modular part inside a **`180 × 180 mm` universal bed ceiling**, and ship a tiny 2-part **`Fit Kit` test coupon** (`1` brick/beam + `1` pin) before users print large assemblies.
+- **3-Way FDM Fit Picker:**
+  - **Compliant Bore Fins** → medium/large bearing seats with outer wall space (`+0.25 mm` elastic absorption, repeatable swaps).
+  - **Crush Ribs** → compact/thin bosses & permanent bearing press-fits.
+  - **12-Tooth Swept Pin-Holes + Flex-Tab Studs** → small `~Ø5 mm` pins & modular snap-fit bricks printed across uncalibrated printers.
 
 ---
 
